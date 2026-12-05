@@ -173,10 +173,12 @@ export const ACTUALITE_BY_SLUG_QUERY = `
     extrait,
     imagePrincipale { asset->{ url } },
     miseEnAvant,
+    lien,
     sections[] {
       titre,
       texte,
-      image { asset->{ url } }
+      image { asset->{ url } },
+      lien
     }
   }
 `

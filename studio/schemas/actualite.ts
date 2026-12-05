@@ -57,6 +57,12 @@ export default {
       }
     },
     {
+      name: 'lien',
+      type: 'url',
+      title: 'Lien associé',
+      description: 'Lien externe affiché en bas d\'article avec un aperçu (image, titre)'
+    },
+    {
       name: 'sections',
       type: 'array',
       title: 'Contenu',
@@ -83,6 +89,12 @@ export default {
               options: {
                 hotspot: true
               }
+            },
+            {
+              name: 'lien',
+              type: 'url',
+              title: 'Lien (optionnel)',
+              description: 'Lien cliquable affiché après ce bloc'
             }
           ]
         }

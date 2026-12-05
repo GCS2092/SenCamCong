@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import { client } from '@/sanity/client'
 import { ACTUALITE_BY_SLUG_QUERY } from '@/sanity/queries'
 import { formatActualiteDate } from '@/components/ActualiteCard'
+import { getLinkPreview, getLinkDomain, type LinkPreview } from '@/lib/linkPreview'
 import type { Metadata } from 'next'
 
 interface Actualite {
@@ -16,10 +17,12 @@ interface Actualite {
   extrait?: string
   imagePrincipale?: { asset?: { url?: string } }
   miseEnAvant?: boolean
+  lien?: string
   sections?: {
     titre?: string
     texte?: string
     image?: { asset?: { url?: string } }
+    lien?: string
   }[]
 }
 
@@ -63,6 +66,8 @@ export default async function ActualiteDetailPage({ params }: PageProps) {
   if (!actualite) {
     notFound()
   }
+
+  const linkPreview: LinkPreview | null = actualite.lien ? await getLinkPreview(actualite.lien) : null
 
   return (
     <div className="bg-black min-h-screen">
@@ -129,12 +134,62 @@ export default async function ActualiteDetailPage({ params }: PageProps) {
                     />
                   </div>
                 )}
+                {section.lien && (
+                  <a
+                    href={section.lien}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-3 bg-zinc-900 border border-zinc-800 rounded-full text-white hover:border-green-500 hover:text-green-500 transition-all duration-300"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                    {getLinkDomain(section.lien)}
+                  </a>
+                )}
               </div>
             ))
           ) : (
             !actualite.extrait && (
               <p className="text-gray-400">Aucun contenu supplémentaire pour cette actualité.</p>
             )
+          )}
+
+          {actualite.lien && (
+            <div>
+              <h2 className="text-2xl font-bold text-white mb-4">À découvrir</h2>
+              <a
+                href={actualite.lien}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden hover:border-green-500 transition-all duration-300 group"
+              >
+                {linkPreview?.image && (
+                  <div className="aspect-video relative overflow-hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={linkPreview.image}
+                      alt={linkPreview.title || actualite.lien}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+                )}
+                <div className="p-6">
+                  <p className="text-green-500 text-sm font-semibold uppercase tracking-wider mb-1">
+                    {linkPreview?.siteName || getLinkDomain(actualite.lien)}
+                  </p>
+                  <h3 className="text-xl font-bold text-white group-hover:text-green-500 transition-colors duration-300 mb-2">
+                    {linkPreview?.title || actualite.lien}
+                  </h3>
+                  {linkPreview?.description && (
+                    <p className="text-gray-400 text-sm line-clamp-2">{linkPreview.description}</p>
+                  )}
+                  {!linkPreview && (
+                    <p className="text-gray-400 text-sm break-all">{actualite.lien}</p>
+                  )}
+                </div>
+              </a>
+            </div>
           )}
         </div>
       </main>
